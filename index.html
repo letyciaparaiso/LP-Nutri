@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Letycia Paraiso Nutrição</title>
 <meta name="claude:search" content="Aplicativo em português de apoio ao plano alimentar. Tem calculadora de trocas de alimentos, montador visual de prato, checklist de hábitos com progresso semanal e resumo, lista de compras com decifrador de rótulos, e cálculo de água e horário limite da cafeína. Visual creme e marrom com folhas. Os dados ficam no aparelho; a conta por e-mail é opcional.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-7ZmK8laYG+5SosDfFXx2/RhO+O+4HbdlfH2Vo8FHQCs=' 'sha256-/QgQfcXgAlNkX2grM+lAyOk0EZ7ej/q2pkhjf+Y9WyU='; style-src 'unsafe-inline'; img-src 'self' data:; font-src data:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-cHv9RzCc0/gnobhXxUPbepVOhz9nscNaDUPq5NOOlOM=' 'sha256-/QgQfcXgAlNkX2grM+lAyOk0EZ7ej/q2pkhjf+Y9WyU='; style-src 'unsafe-inline'; img-src 'self' data:; font-src data:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Trocas de alimentos, prato, hábitos, compras e hidratação. Aplicativo da nutricionista Letycia Paraiso, CRN-6 39652.">
 <meta name="theme-color" content="#fffcfa">
@@ -819,7 +819,7 @@ const tela=()=>{lkm();$('lob').innerHTML=lrec?'<form id="lof" class="st"><label 
 q('header,main,footer').forEach(x=>x.inert=true);$('lock').hidden=false;tela();let zz=0,er=0;
 $('lob').onsubmit=e=>{e.preventDefault();lkm();const b=e.target.querySelector('button'),v=$('lo1').value,n=lrec?$('lo2').value:'';if(lrec&&fraca(n))return lkm(fraca(n));if(b.disabled)return;b.disabled=true;b.textContent='Abrindo…';(async()=>{const r=lrec?await desem(LK.rec,lcod(v)):await desem(LK.pw[0],v);if(!r){er++;await new Promise(k=>setTimeout(k,Math.min(er*er*250,15000)));b.disabled=false;b.textContent='Abrir';return lkm(lrec?'Código incorreto.':'Senha incorreta.')}if(lrec)LK={...LK,pw:[await embru(r,n)]};await fim(r)})().catch(()=>{b.disabled=false;b.textContent='Abrir';lkm('Não consegui abrir as marcações.')})};
 $('lob').onclick=e=>{const l=e.target.dataset.l;if(l=='r'||l=='v'){lrec=l=='r';tela()}if(l=='z'){if(!zz){zz=1;return lkm('Isso apaga todas as marcações deste aparelho e não pode ser desfeito. Toque de novo para confirmar.')}try{localStorage.removeItem(KEY)}catch(x){}tirK().then(()=>location.reload())}}}
-let sumiu=0,tmS;document.addEventListener('visibilitychange',()=>{clearTimeout(tmS);if(!LK||!pronto)return;const tr=()=>gls().then(()=>location.reload());if(document.hidden){sumiu=Date.now();tmS=setTimeout(tr,3e5)}else if(sumiu&&Date.now()-sumiu>=3e5)tr()});
+let sumiu=0,tmS;document.addEventListener('visibilitychange',()=>{clearTimeout(tmS);if(!LK||!pronto)return;const tr=()=>gls().then(()=>{try{sessionStorage.setItem('lp-volta',JSON.stringify({h:location.hash,t:sumiu}))}catch(e){}location.reload()});if(document.hidden){sumiu=Date.now();tmS=setTimeout(tr,3e5)}else if(sumiu&&Date.now()-sumiu>=3e5)tr()});
 addEventListener('storage',e=>{if(e.key!=KEY||!pronto)return;let l=null;try{l=JSON.parse(e.newValue).l}catch(x){}if(e.newValue==null||!!l!=!!LK)location.reload()});
 const aplica=j=>{if(j.S)S={...S,...j.S};if(ON&&j.A&&j.A.k)A={...j.A,dirty:true}};
 async function boot(){let r=null,m=false;try{r=JSON.parse(localStorage.getItem(KEY))}catch(e){}
@@ -1156,6 +1156,11 @@ const RT={semana:['habitos',()=>mem.ht='semana'],compartilhar:['habitos',()=>mem
 function go(first){let h=location.hash.slice(1);if(RT[h]){RT[h][1]();h=RT[h][0]}if(cur=='perfil'&&h!='perfil')mem.ped=false;const v=VW.includes(h)?h:'inicio';q('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v==v));q('nav a').forEach(a=>a.hash=='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));cur=v;R[v]&&R[v]();if(first!==true)scrollTo(0,0)}
 addEventListener('hashchange',go);
 let last=dk(new Date());document.addEventListener('visibilitychange',()=>{const n=dk(new Date());if(!document.hidden&&n!=last){if(mem.sel==last){mem.sel=n;mem.wk=0}last=n;rHab()}});
+/* abrir ou recarregar volta ao Início; ficam só o convite de teste e, em link novo, privacidade e receitas */
+try{history.scrollRestoration='manual'}catch(e){}
+const FORA=18e5;{let vt=null;try{vt=JSON.parse(sessionStorage.getItem('lp-volta'));sessionStorage.removeItem('lp-volta')}catch(e){}const h=location.hash,ok=vt&&vt.h==h&&Date.now()-vt.t<FORA,t=(performance.getEntriesByType('navigation')[0]||{}).type;if(h&&!ok&&!h.startsWith('#teste=')&&!(t=='navigate'&&/^#(privacidade|receitas)$/.test(h)))history.replaceState(null,'',location.pathname+location.search)}
+/* depois de 30 minutos fora do app, volta ao Início em todas as telas */
+let foraT=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){foraT=Date.now();return}const m=foraT&&Date.now()-foraT>=FORA;foraT=0;if(m&&cur!='inicio')location.hash='inicio'});
 let dd=null;function inicia(){const d=dd;dd=null;if(d&&d.S){S={...S,...d.S};mem={...mem,...d.mem}}all();if(d&&d.L)setL(...d.L);go(true);if(A)sync()}
 /* fase de teste: só abre com o código, enquanto config.js tiver LP_TESTE. Não substitui a criptografia das marcações. */
 const PT0=window.LP_TESTE||'',nPt=c=>c.toUpperCase().replace(/O/g,'0').replace(/[IL]/g,'1').replace(/[^0-9A-Z]/g,''),hPt=async c=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('lp-teste:'+nPt(c))))].map(x=>x.toString(16).padStart(2,'0')).join('');
